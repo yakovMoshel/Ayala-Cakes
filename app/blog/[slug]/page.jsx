@@ -11,6 +11,7 @@ import { jsonLd } from '@/utils/siteUrl';
 import { buildFaqPageSchema } from '@/utils/faq';
 import { cleanMetaText } from '@/utils/metaText';
 import { getPostSeoTitle, getPostSocialImage } from '@/utils/seoScore';
+import { blogPostPath, slugFromParam } from '@/utils/redirectPath';
 
 // ISR: revalidated hourly + on demand when a post is edited (see API routes)
 export const revalidate = 3600;
@@ -18,13 +19,13 @@ export const revalidate = 3600;
 /** Old slug of a renamed post: permanent redirect to its current address. */
 async function redirectIfRenamed(slug) {
   const currentSlug = await getPostRedirectSlug(slug);
-  if (currentSlug) permanentRedirect(`/blog/${currentSlug}`);
+  if (currentSlug) permanentRedirect(blogPostPath(currentSlug));
 }
 
 //dynamic metadata for each post
 export async function generateMetadata({ params }) {
   await connectToMongo();
-  const decodedSlug = decodeURIComponent(params.slug);
+  const decodedSlug = slugFromParam(params.slug);
   const post = await getPostBySlug(decodedSlug);
   
   if (!post) {
@@ -63,7 +64,7 @@ export async function generateMetadata({ params }) {
 export default async function BlogPostPage({ params }) {
   await connectToMongo();
 
-  const decodedSlug = decodeURIComponent(params.slug);
+  const decodedSlug = slugFromParam(params.slug);
   const post = await getPostBySlug(decodedSlug);
   
   if (!post) {

@@ -3,6 +3,7 @@ import LandingPageView from '@/Components/LandingPageView';
 import { getPublicLanding } from '@/server/BL/landingPageService';
 import { connectToMongo } from '@/server/DL/connectToMongo';
 import { buildLandingMetadata } from '@/utils/landingPageContent';
+import { encodedPathSegment, slugFromParam } from '@/utils/redirectPath';
 import { serializeData } from '@/utils/serialization';
 
 export const revalidate = 3600;
@@ -17,18 +18,20 @@ function redirectIfWrongCase(slug) {
 }
 
 export async function generateMetadata({ params }) {
-    redirectIfWrongCase(params.slug);
+    const slug = slugFromParam(params.slug);
+    redirectIfWrongCase(slug);
     await connectToMongo();
-    const resolved = await getPublicLanding(params.slug);
+    const resolved = await getPublicLanding(slug);
     if (!resolved?.page || resolved.redirectSlug || resolved.page.template !== 'workshop') return {};
     return buildLandingMetadata(resolved.page);
 }
 
 export default async function LandingSlugPage({ params }) {
-    redirectIfWrongCase(params.slug);
+    const slug = slugFromParam(params.slug);
+    redirectIfWrongCase(slug);
     await connectToMongo();
-    const resolved = await getPublicLanding(params.slug);
+    const resolved = await getPublicLanding(slug);
     if (!resolved?.page || resolved.page.template !== 'workshop') notFound();
-    if (resolved.redirectSlug) permanentRedirect(`/${resolved.redirectSlug}`);
+    if (resolved.redirectSlug) permanentRedirect(`/${encodedPathSegment(resolved.redirectSlug)}`);
     return <LandingPageView page={serializeData(resolved.page)} />;
 }

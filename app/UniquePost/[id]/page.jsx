@@ -4,6 +4,7 @@ import { connectToMongo } from '@/server/DL/connectToMongo';
 import { getPost } from '@/server/BL/postService';
 import SinglePost from '@/Components/SinglePost';
 import { notFound, permanentRedirect } from 'next/navigation';
+import { blogPostPath } from '@/utils/redirectPath';
 
 // Legacy route: posts with a slug redirect (308) to /blog/<slug>; anything else is a 404.
 async function findLegacyPost(id) {
@@ -25,7 +26,7 @@ export async function generateMetadata({ params }) {
 
   //if the post has a slug, redirect to the new address
   if (post.slug) {
-    permanentRedirect(`/blog/${post.slug}`);
+    permanentRedirect(blogPostPath(post.slug));
   }
 
   return {
@@ -51,7 +52,7 @@ export default async function Page({ params }) {
 
   // אם יש slug, מפנה לכתובת החדשה
   if (post.slug) {
-    permanentRedirect(`/blog/${post.slug}`);
+    permanentRedirect(blogPostPath(post.slug));
   }
 
   return (
