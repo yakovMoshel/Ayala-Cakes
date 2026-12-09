@@ -157,7 +157,7 @@ Each phase ships as its own small PR.
 
 - [x] **Shorten the `/shop` title (81 characters) and add an OG image** (branch `audit-phase1-fixes`)
   - File: `app/shop/page.jsx`. The blog title is also long (67 characters).
-  - **Done (decided 9 Dec 2026):** no place name in the title. `/shop`: "אילה אברהם - קונדיטורית | עוגות מעוצבות להזמנה", with Ayala's photo (`/ayala-avraham.webp`) as the share image. `/blog`: "הבלוג של אילה אברהם - טיפים ורעיונות לעוגות".
+  - **Done (decided 9 Dec 2026):** `/shop`: "עוגות מעוצבות ועוגות בנטו בקריות | אילה אברהם", with Ayala's photo (`/ayala-avraham.webp`) as the share image. `/blog`: "הבלוג של אילה אברהם - טיפים ורעיונות לעוגות".
 
 ### C4. Images without alt text in posts
 
