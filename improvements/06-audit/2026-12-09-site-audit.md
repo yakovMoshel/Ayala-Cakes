@@ -55,11 +55,15 @@ Each phase ships as its own small PR.
 
 ### A2. Orders can be lost, and key order details are missing
 
-- [ ] **Add event date and delivery or pickup to the order form**
-  - **Evidence:** `Components/OrderPopup/index.jsx` sends size, color, flavor, filling, gluten-free, dairy-free, notes, name, and phone. There is no date and no delivery or pickup choice.
-- [ ] **Offer a fallback when sending fails**
-  - **Evidence:** on failure the user sees only "שגיאה בשליחת ההזמנה. אנא נסה שוב." There is no WhatsApp or phone link, so the lead is lost if email delivery fails.
-  - **Fix:** show the WhatsApp link (`972587995083`) with the order text prefilled, and the phone number.
+- [x] **Add event date and delivery or pickup to the order form** (branch `order-form-whatsapp`)
+  - **Evidence:** `Components/OrderPopup/index.jsx` sent size, color, flavor, filling, gluten-free, dairy-free, notes, name, and phone. There was no date and no delivery or pickup choice.
+  - **Done:** optional event date and a delivery or pickup choice were added.
+- [x] **Offer a fallback when sending fails** (branch `order-form-whatsapp`)
+  - **Evidence:** on failure the user saw only "שגיאה בשליחת ההזמנה. אנא נסה שוב." There was no WhatsApp or phone link, so the lead was lost if email delivery failed.
+  - **Done (decision 9 Dec 2026, temporary):** the form no longer sends email. It opens WhatsApp with the choices as a prefilled message, and shows a "פתיחת וואטסאפ" link if it does not open. The `order` branch of `/api/send-email` was removed; the contact form still emails.
+- [x] **Fix the order popup crash when a product has no filling list** (branch `order-form-whatsapp`)
+  - **Evidence:** on the live site, "הזמנה" on `/shop/products/butterfly` showed "Application error" (`item.filling` is missing). The other 17 products have the field.
+  - **Done:** missing option lists default to empty, and an empty filling group is hidden. Consider adding fillings to that product in the admin.
 
 ### A3. "Gluten-free option" contradicts the terms
 
@@ -88,8 +92,9 @@ Each phase ships as its own small PR.
 
 ### B1. Size choice vs fixed size and price
 
-- [ ] **Decide whether size changes the price [TBD]**
-  - **Evidence:** the order form requires קטן / בינוני / גדול. Every product page shows one diameter and one price.
+- [x] **Decide whether size changes the price** (decided 9 Dec 2026: remove the field; branch `order-form-whatsapp`)
+  - **Evidence:** the order form required קטן / בינוני / גדול. Every product page shows one diameter and one price.
+  - **Done:** the size field was removed from the order form. A different size can be asked for in the notes.
 
 ### B2. Flavors field is inconsistent
 
@@ -185,7 +190,7 @@ Ayala needs to answer these before the related tasks can be done.
 
 - [ ] Is there a real gluten-free option, and is it suitable for people with celiac disease? (A3)
 - [ ] Are there real testimonials for Paint & Cake? (A4)
-- [ ] Does size change the price, or should the size field be removed from the order form? (B1)
+- [x] Does size change the price, or should the size field be removed from the order form? (B1: removed)
 - [ ] Which flavors and fillings are correct for each product? (B2)
 - [ ] "אילה" or "איילה"? (B3)
 - [ ] Keep `/summer` live for municipalities, or hide it until spring? (B4)

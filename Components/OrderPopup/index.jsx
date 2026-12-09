@@ -1,25 +1,33 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
-import axios from 'axios';
+import Button from '@/Components/Button';
+import { whatsappMessageUrl } from '@/utils/whatsapp';
+import { DELIVERY_OPTIONS, buildOrderMessage, todayInputValue } from '@/utils/orderMessage';
 import styles from './style.module.scss';
 
+// Temporary order flow: the form collects the choices and opens WhatsApp
+// with them as a ready message. Nothing is sent from the site itself.
 export default function OrderPopup({ item, onClose }) {
+    // Some products lack an option list (e.g. no filling): never crash on a missing array.
+    const flavors = item.flavors || [];
+    const colors = item.colors || [];
+    const fillings = item.filling || [];
+
     const [formData, setFormData] = useState({
-        productName: item.name,
-        size: '',
         flavor: '',
         color: '',
         filling: [],
         glutenFree: false,
         notDairy: false,
+        eventDate: '',
+        delivery: '',
         notes: '',
         customerName: '',
         phoneNumber: ''
     });
-    const [popupMessage, setPopupMessage] = useState('');
-    const [loader, setLoader] = useState(false);
+    const [whatsappUrl, setWhatsappUrl] = useState('');
 
-    const handleSelectChange = (e) => {
+    const handleInputChange = (e) => {
         const { name, value } = e.target;
         setFormData(prev => ({
             ...prev,
@@ -43,125 +51,81 @@ export default function OrderPopup({ item, onClose }) {
         }
     };
 
-    const handleInputChange = (e) => {
-        const { name, value } = e.target;
-        setFormData(prev => ({
-            ...prev,
-            [name]: value
-        }));
-    };
-
-    const handleSubmit = async (e) => {
+    const handleSubmit = (e) => {
         e.preventDefault();
-        setLoader(true);
-        try {
-            const response = await axios.post('/api/send-email', {
-                type: 'order',
-                orderDetails: {
-                    ...formData,
-                    filling: formData.filling.join(', '),
-                    glutenFree: formData.glutenFree ? 'כן' : 'לא',
-                    notDairy: formData.notDairy ? 'כן' : 'לא'
-                }
-            });
-            
-            if (response.data.success) {
-                setPopupMessage('ההזמנה שלך התקבלה! ניצור איתך קשר בהקדם כדי לסגור את הפרטים.');
-            } else {
-                setPopupMessage('שגיאה בשליחת ההזמנה. אנא נסה שוב.');
-            }
-        } catch (error) {
-            console.error("Error sending form:", error);
-            setPopupMessage('שגיאה בשליחת ההזמנה. אנא נסה שוב.');
-        } finally {
-            setLoader(false);
-        }
+        const url = whatsappMessageUrl(buildOrderMessage(item, formData));
+        setWhatsappUrl(url);
+        window.open(url, '_blank', 'noopener,noreferrer');
     };
 
     return (
         <div className={styles.popupOverlay}>
             <div className={styles.popupContent}>
-                <button className={styles.closeButton} onClick={onClose}>×</button>
-                {!popupMessage ? (
+                <button className={styles.closeButton} onClick={onClose} aria-label="סגירה">×</button>
+                {!whatsappUrl ? (
                     <form onSubmit={handleSubmit} className={styles.orderForm}>
                         <h3>פרטי הזמנה</h3>
 
                         <div className={styles.formRow}>
-                            <div className={styles.formGroup}>
-                                <label htmlFor="size">גודל:</label>
-                                <select
-                                    id="size"
-                                    name="size"
-                                    value={formData.size}
-                                    onChange={handleSelectChange}
-                                    required
-                                >
-                                    <option value="">בחירת גודל</option>
-                                    <option value="קטן">קטן</option>
-                                    <option value="בינוני">בינוני</option>
-                                    <option value="גדול">גדול</option>
-                                </select>
-                            </div>
-
                             <div className={styles.formGroup}>
                                 <label htmlFor="flavor">טעם:</label>
                                 <select
                                     id="flavor"
                                     name="flavor"
                                     value={formData.flavor}
-                                    onChange={handleSelectChange}
+                                    onChange={handleInputChange}
                                     required
                                 >
                                     <option value="">בחירת טעם</option>
-                                    {item.flavors.map(flavor => (
+                                    {flavors.map(flavor => (
                                         <option key={flavor} value={flavor}>{flavor}</option>
                                     ))}
                                 </select>
                             </div>
-                        </div>
 
-                        <div className={styles.formRow}>
                             <div className={styles.formGroup}>
                                 <label htmlFor="color">צבע:</label>
                                 <select
                                     id="color"
                                     name="color"
                                     value={formData.color}
-                                    onChange={handleSelectChange}
+                                    onChange={handleInputChange}
                                     required
                                 >
                                     <option value="">בחירת צבע</option>
-                                    {item.colors.map(color => (
+                                    {colors.map(color => (
                                         <option key={color} value={color}>{color}</option>
                                     ))}
                                 </select>
                             </div>
-
-                            <div className={styles.formGroup}>
-                                <label>מילוי:</label>
-                                <div className={styles.checkboxGroup}>
-                                    {item.filling.map(fill => (
-                                        <label key={fill}>
-                                            <input 
-                                                type="checkbox"
-                                                name="filling"
-                                                value={fill}
-                                                checked={formData.filling.includes(fill)}
-                                                onChange={() => handleCheckboxChange('filling', fill)}
-                                            />
-                                            {fill}
-                                        </label>
-                                    ))}
-                                </div>
-                            </div>
                         </div>
 
                         <div className={styles.formRow}>
+                            {fillings.length > 0 && (
+                                <div className={styles.formGroup}>
+                                    <label>מילוי:</label>
+                                    <div className={styles.checkboxGroup}>
+                                        {fillings.map(fill => (
+                                            <label key={fill}>
+                                                <input
+                                                    type="checkbox"
+                                                    name="filling"
+                                                    value={fill}
+                                                    checked={formData.filling.includes(fill)}
+                                                    onChange={() => handleCheckboxChange('filling', fill)}
+                                                />
+                                                {fill}
+                                            </label>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+
                             <div className={styles.formGroup}>
                                 <label>אפשרויות מיוחדות:</label>
                                 <div className={styles.checkboxGroup}>
                                     <label>
-                                        <input 
+                                        <input
                                             type="checkbox"
                                             name="glutenFree"
                                             checked={formData.glutenFree}
@@ -170,7 +134,7 @@ export default function OrderPopup({ item, onClose }) {
                                         ללא גלוטן
                                     </label>
                                     <label>
-                                        <input 
+                                        <input
                                             type="checkbox"
                                             name="notDairy"
                                             checked={formData.notDairy}
@@ -184,11 +148,43 @@ export default function OrderPopup({ item, onClose }) {
 
                         <div className={styles.formRow}>
                             <div className={styles.formGroup}>
+                                <label htmlFor="eventDate">תאריך האירוע:</label>
+                                <input
+                                    type="date"
+                                    id="eventDate"
+                                    name="eventDate"
+                                    min={todayInputValue()}
+                                    value={formData.eventDate}
+                                    onChange={handleInputChange}
+                                />
+                            </div>
+
+                            <div className={styles.formGroup}>
+                                <label>משלוח או איסוף:</label>
+                                <div className={styles.checkboxGroup}>
+                                    {DELIVERY_OPTIONS.map(option => (
+                                        <label key={option}>
+                                            <input
+                                                type="radio"
+                                                name="delivery"
+                                                value={option}
+                                                checked={formData.delivery === option}
+                                                onChange={handleInputChange}
+                                            />
+                                            {option}
+                                        </label>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className={styles.formRow}>
+                            <div className={styles.formGroup}>
                                 <label htmlFor="notes">הערות:</label>
-                                <textarea 
-                                    id="notes" 
-                                    name="notes" 
-                                    value={formData.notes} 
+                                <textarea
+                                    id="notes"
+                                    name="notes"
+                                    value={formData.notes}
                                     onChange={handleInputChange}
                                 />
                             </div>
@@ -197,49 +193,42 @@ export default function OrderPopup({ item, onClose }) {
                         <div className={styles.formRow}>
                             <div className={styles.formGroup}>
                                 <label htmlFor="customerName">שם:</label>
-                                <input 
-                                    type="text" 
-                                    id="customerName" 
-                                    name="customerName" 
-                                    value={formData.customerName} 
+                                <input
+                                    type="text"
+                                    id="customerName"
+                                    name="customerName"
+                                    value={formData.customerName}
                                     onChange={handleInputChange}
-                                    required 
+                                    required
                                 />
                             </div>
 
                             <div className={styles.formGroup}>
                                 <label htmlFor="phoneNumber">טלפון:</label>
-                                <input 
-                                    type="tel" 
-                                    id="phoneNumber" 
-                                    name="phoneNumber" 
-                                    value={formData.phoneNumber} 
+                                <input
+                                    type="tel"
+                                    id="phoneNumber"
+                                    name="phoneNumber"
+                                    value={formData.phoneNumber}
                                     onChange={handleInputChange}
-                                    required 
+                                    required
                                 />
                             </div>
                         </div>
 
-  {!loader ? 
-    <button type="submit" className={styles.submitButton}>
-        שליחה
-    </button> :
-    <div className={styles.loaderContainer}>
-        <div className={styles.loader}></div>
-    </div>
-}
+                        <Button type="submit">המשך לוואטסאפ</Button>
 
                         <p className={styles.consent}>
-                            בשליחת הטופס אני מסכים/ה ל<Link href="/privacy">מדיניות הפרטיות</Link>
+                            הפרטים נשלחים בהודעת וואטסאפ, בכפוף ל<Link href="/privacy">מדיניות הפרטיות</Link>
                         </p>
-
                     </form>
                 ) : (
                     <div className={styles.messageContainer}>
-                        <div className={styles.popupMessage}>
-                            {popupMessage}
-                            <button onClick={onClose} className={styles.closeButton}></button>
-                        </div>
+                        <p className={styles.popupMessage}>
+                            נפתח וואטסאפ עם פרטי ההזמנה. נשאר רק ללחוץ על שליחה.
+                        </p>
+                        <p className={styles.fallbackText}>וואטסאפ לא נפתח?</p>
+                        <Button href={whatsappUrl} external>פתיחת וואטסאפ</Button>
                     </div>
                 )}
             </div>
