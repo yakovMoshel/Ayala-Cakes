@@ -56,7 +56,11 @@ export default function LoginForm() {
         }, 1200);
       } else {
         // טיפול בשגיאה
-        setErrorMessage(data.message || 'אימייל או סיסמה שגויים');
+        setErrorMessage(
+          res.status === 429
+            ? 'יותר מדי ניסיונות התחברות. נסה שוב בעוד כמה דקות.'
+            : 'אימייל או סיסמה שגויים'
+        );
       }
     } catch (err) {
       setErrorMessage('אירעה שגיאה בחיבור לשרת. נסה שוב מאוחר יותר.');
