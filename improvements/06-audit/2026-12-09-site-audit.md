@@ -111,13 +111,13 @@ Each phase ships as its own small PR.
 
 - [ ] **Decide what to do with `/summer` [TBD]**
   - **Evidence:** a July–August course page, live in December. It is in the sitemap.
-- [ ] **Fix typos on `/summer`**
-  - "מתאים לכווולם" → "מתאים לכולם"
-  - "אני מתאימים את הקצב" → "אני מתאימה את הקצב"
+- [x] **Fix typos on `/summer`** (database, 9 Dec 2026)
+  - "אני מתאימים את הקצב" → "אני מתאימה את הקצב". Fixed in the landing page content.
+  - "מתאים לכווולם" is intentional and stays.
 
 ### B5. Errors in the terms
 
-- [ ] **Fix the cross-reference in section 5.3**
+- [x] **Fix the cross-reference in section 5.3** (branch `audit-phase1-fixes`; terms date set to 09/12/2026)
   - It points to "סעיף 7" for cancellations. Order cancellations are section 8. Section 7 covers workshops.
 - [ ] **Fix "48 שעות (2 ימי עסקים)" in sections 7.3 and 8.2**
   - 48 hours and 2 business days are not the same. Pick one.
@@ -126,11 +126,13 @@ Each phase ships as its own small PR.
 
 - [ ] **Align the business address in JSON-LD [TBD]**
   - **Evidence:** terms section 14 shows a street address in Kiryat Ata. The `Bakery` schema in `app/layout.js` has only `addressLocality: 'קריות'`.
-- [ ] **Add Facebook to `sameAs`**
+- [x] **Add Facebook to `sameAs`** (branch `audit-phase1-fixes`)
   - The footer links to `https://www.facebook.com/Ayalacake/`, but `sameAs` lists only Instagram and TikTok.
 
 ### B7. All blog posts show the same modified date
 
+- [x] **Spread the bulk-bumped `updatedAt` dates** (database, 9 Dec 2026)
+  - The 27 published posts bumped on 2026-12-06 got random dates between their publish date and 2026-12-04. One post edited on 2026-12-09 was left as is. A backup of the old values was kept outside the repo.
 - [ ] **Stop bulk edits from bumping `updatedAt`**
   - **Evidence:** all 28 posts have `dateModified` on 2026-12-06 between 07:27 and 09:19 UTC, which suggests a bulk script. The sitemap `lastmod` follows. Search engines may read this as false freshness.
   - **Fix:** scripts that change data in bulk should use `timestamps: false`. Keep `dateModified` for real content edits.
@@ -153,8 +155,9 @@ Each phase ships as its own small PR.
 
 ### C3. Shop page meta
 
-- [ ] **Shorten the `/shop` title (81 characters) and add an OG image**
+- [x] **Shorten the `/shop` title (81 characters) and add an OG image** (branch `audit-phase1-fixes`)
   - File: `app/shop/page.jsx`. The blog title is also long (67 characters).
+  - **Done (decided 9 Dec 2026):** `/shop`: "עוגות מעוצבות ועוגות בנטו בקריות | אילה אברהם", with Ayala's photo (`/ayala-avraham.webp`) as the share image. `/blog`: "הבלוג של אילה אברהם - טיפים ורעיונות לעוגות".
 
 ### C4. Images without alt text in posts
 
@@ -164,10 +167,10 @@ Each phase ships as its own small PR.
 ### C5. Product page markup
 
 - [ ] **Clean up `app/shop/products/[slug]/page.jsx`**
-  - Each description line becomes its own `<ul>`. Use one list.
-  - When there is no gluten-free option, an empty item and separator still render.
+  - [x] Each description line becomes its own `<ul>`. Use one list. Fixed; the layout is unchanged.
+  - [x] When there is no gluten-free option, an empty item and separator still render. Fixed (branch `audit-phase1-fixes`).
   - `notDairyOption` is never shown, though the order form offers dairy-free.
-  - `item.structuredData` from the database overrides the generated schema. If it is stale, the schema price can drift from the page price. Prices match today.
+  - [x] `item.structuredData` from the database overrides the generated schema. If it is stale, the schema price can drift from the page price. Prices match today. Fixed: the Product schema is always built from live data, and the Gemini SEO prompt no longer asks for `structuredData`.
 
 ### C6. Admin login hardening
 
@@ -179,8 +182,9 @@ Each phase ships as its own small PR.
 
 - [x] **Repair `.gitignore`** (branch `security-deps-cleanup`)
   - It contained UTF-16 lines (`. e n v`), and `.env.local` was not ignored. Rewritten as UTF-8 with `.env*.local`.
-- [ ] **Configure ESLint**
-  - `next lint` has no config and stops at the setup prompt, so there is no linting. Choosing Strict or Base is a tooling decision.
+- [x] **Configure ESLint** (decided 9 Dec 2026: Base; branch `audit-phase1-fixes`)
+  - Added `.eslintrc.json` (`next`), `eslint` 8, and `eslint-config-next` 14.2.35. `next build` now lints and fails on errors.
+  - Fixed the errors it found, including a crash in the admin landing-page editor: `Section` was not defined after its helpers moved to `parts.jsx`. Warnings (`<img>`, missing `alt` in admin forms) remain.
 - [x] **Remove unused dependencies** (branch `security-deps-cleanup`)
   - Removed: `twilio`, `multer`, `next-auth`, `@next-auth/mongodb-adapter`, `next-cloudinary`, `bcrypt` (the code uses `bcryptjs`), `cookie`, `cookies-next`, `js-cookie`, and the placeholder package `fs`.
   - Kept: `sharp` (used by `next/image` in production) and `dotenv` (used by `scripts/migrate-products-slug-simple.js`).

@@ -211,9 +211,9 @@ ${getBusinessContextPromptBlock()}
 צבעים: ${colors?.join(', ') || '-'}
 
 החזר JSON בלבד במבנה המדויק:
-{"seoTitle":"50-60 תווים","metaDescription":"120-155 תווים","focusKeyword":"מילת מפתח ראשית","secondaryKeywords":["3-5 מילות מפתח"],"slug":"english-with-hyphens","altText":"טקסט חלופי לתמונה","imageTitle":"כותרת תמונה","tags":["5-7 תגיות"],"structuredData":{"@context":"https://schema.org","@type":"Product"}}
+{"seoTitle":"50-60 תווים","metaDescription":"120-155 תווים","focusKeyword":"מילת מפתח ראשית","secondaryKeywords":["3-5 מילות מפתח"],"slug":"english-with-hyphens","altText":"טקסט חלופי לתמונה","imageTitle":"כותרת תמונה","tags":["5-7 תגיות"]}
 
-כללים: טון חיובי ומזמין, מילות מפתח מקומיות (קריות/חיפה) אם רלוונטי, slug באנגלית פשוטה, structuredData מלא כולל offers במטבע ILS.`;
+כללים: טון חיובי ומזמין, מילות מפתח מקומיות (קריות/חיפה) אם רלוונטי, slug באנגלית פשוטה.`;
 
     const result = await model.generateContent(prompt);
     return parseJsonResponse(getResponseText(result), 'product SEO');

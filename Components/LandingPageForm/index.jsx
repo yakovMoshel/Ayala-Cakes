@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
-    ChevronDown,
     ChevronsDownUp,
     ChevronsUpDown,
     ExternalLink,
@@ -11,7 +10,7 @@ import {
 } from 'lucide-react';
 import AdminImageField from '@/Components/AdminImageField';
 import FaqEditor from '@/Components/FaqEditor';
-import { AddButton, Field, ItemCard, SelectField, moveInList } from './parts';
+import { AddButton, Field, ItemCard, Section, SelectField, moveInList } from './parts';
 import formStyles from '@/app/admin/formShared.module.scss';
 import {
     PACKAGE_COLORS,
