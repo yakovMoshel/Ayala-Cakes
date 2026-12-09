@@ -85,19 +85,9 @@ export default async function ProductPage({ params }) {
         'זהב': '#c78a4a',
     };
 
-    const formattedDescription = description.split('\n').map((line, index) => {
-        if (index === 0) {
-            return <p key={index} className={styles.firstLine}>{line}</p>;
-        } else if (line.trim() === '') {
-            return null;
-        } else {
-            return (
-                <ul key={index} className={styles.bulletPoint}>
-                    <li>{line}</li>
-                </ul>
-            );
-        }
-    });
+    // First line is the intro; the remaining non-empty lines form one bullet list
+    const [introLine, ...restLines] = (description || '').split('\n');
+    const bulletLines = restLines.filter((line) => line.trim() !== '');
 
     return (
         <>
@@ -111,7 +101,16 @@ export default async function ProductPage({ params }) {
                         {name}
                     </h1>
                     <div className={styles.details}>
-                        <div>{formattedDescription}</div>
+                        <div>
+                            <p className={styles.firstLine}>{introLine}</p>
+                            {bulletLines.length > 0 && (
+                                <ul className={styles.bulletPoint}>
+                                    {bulletLines.map((line, index) => (
+                                        <li key={index}>{line}</li>
+                                    ))}
+                                </ul>
+                            )}
+                        </div>
                     </div>
                     <div className={styles.colorsContainer}>
                         אופציות צבעים:
@@ -168,11 +167,11 @@ export default async function ProductPage({ params }) {
                 </div>
             </div>
             
-            {/* Structured Data for SEO — DB-stored schema, or generated fallback */}
+            {/* Product JSON-LD, always built from the live product so the price never drifts */}
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{
-                    __html: jsonLd(item.structuredData || buildProductSchema(plainItem))
+                    __html: jsonLd(buildProductSchema(plainItem))
                 }}
             />
         </>
@@ -184,7 +183,7 @@ function isPresentDimension(value) {
     return Number.isFinite(number) && number > 0;
 }
 
-// Fallback Product JSON-LD so every product has schema even without a stored one
+// Product JSON-LD from the current product data
 function buildProductSchema(product) {
     return {
         '@context': 'https://schema.org',

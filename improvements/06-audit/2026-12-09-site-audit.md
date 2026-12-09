@@ -155,8 +155,9 @@ Each phase ships as its own small PR.
 
 ### C3. Shop page meta
 
-- [ ] **Shorten the `/shop` title (81 characters) and add an OG image**
+- [x] **Shorten the `/shop` title (81 characters) and add an OG image** (branch `audit-phase1-fixes`)
   - File: `app/shop/page.jsx`. The blog title is also long (67 characters).
+  - **Done (decided 9 Dec 2026):** no place name in the title. `/shop`: "אילה אברהם - קונדיטורית | עוגות מעוצבות להזמנה", with Ayala's photo (`/ayala-avraham.webp`) as the share image. `/blog`: "הבלוג של אילה אברהם - טיפים ורעיונות לעוגות".
 
 ### C4. Images without alt text in posts
 
@@ -166,10 +167,10 @@ Each phase ships as its own small PR.
 ### C5. Product page markup
 
 - [ ] **Clean up `app/shop/products/[slug]/page.jsx`**
-  - Each description line becomes its own `<ul>`. Use one list.
+  - [x] Each description line becomes its own `<ul>`. Use one list. Fixed; the layout is unchanged.
   - [x] When there is no gluten-free option, an empty item and separator still render. Fixed (branch `audit-phase1-fixes`).
   - `notDairyOption` is never shown, though the order form offers dairy-free.
-  - `item.structuredData` from the database overrides the generated schema. If it is stale, the schema price can drift from the page price. Prices match today.
+  - [x] `item.structuredData` from the database overrides the generated schema. If it is stale, the schema price can drift from the page price. Prices match today. Fixed: the Product schema is always built from live data, and the Gemini SEO prompt no longer asks for `structuredData`.
 
 ### C6. Admin login hardening
 
