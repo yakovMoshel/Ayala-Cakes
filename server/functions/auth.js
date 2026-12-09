@@ -2,15 +2,23 @@ const jwt = require('jsonwebtoken');
 const bcryptjs = require('bcryptjs');
 const User = require('../DL/Models/userModel');
 
+// One message for every failure, so the response does not reveal which emails exist.
+const INVALID_CREDENTIALS = 'Invalid email or password';
+
 async function login(email, password) {
+  // Reject non-strings so a JSON object cannot become a query operator (e.g. { "$ne": null }).
+  if (typeof email !== 'string' || typeof password !== 'string' || !email || !password) {
+    throw new Error(INVALID_CREDENTIALS);
+  }
+
   const user = await User.findOne({ email }).select('+password');
   if (!user) {
-    throw new Error('User not found');
+    throw new Error(INVALID_CREDENTIALS);
   }
 
   const passwordMatch = await bcryptjs.compare(password, user.password);
   if (!passwordMatch) {
-    throw new Error('Invalid password');
+    throw new Error(INVALID_CREDENTIALS);
   }
 
   const token = jwt.sign(

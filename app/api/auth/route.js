@@ -1,8 +1,14 @@
 import { NextResponse } from 'next/server';
 import { login } from '@/server/functions/auth';
 import { connectToMongo } from '@/server/DL/connectToMongo';
+import { isRateLimited, getClientIp } from '@/utils/rateLimit';
 
 export async function POST(req) {
+  // 10 login attempts per IP per 15 minutes
+  if (isRateLimited(`login:${getClientIp(req)}`, { windowMs: 15 * 60 * 1000, max: 10 })) {
+    return NextResponse.json({ success: false, message: 'Too many attempts. Try again later.' }, { status: 429 });
+  }
+
   await connectToMongo();
 
   try {
