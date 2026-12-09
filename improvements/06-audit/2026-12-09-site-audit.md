@@ -47,7 +47,8 @@ Each phase ships as its own small PR.
 
 ### A1. Product, blog, and landing pages are never cached
 
-- [ ] **Make `[slug]` pages cache with ISR as intended**
+- [x] **Make `[slug]` pages cache with ISR as intended** (branch `cache-dynamic-pages`)
+  - **Done:** the three routes re-export `generateStaticParams` from `utils/onDemandIsr.js`. The build marks them `● (SSG)`. Locally, the second request is `x-nextjs-cache: HIT` (product 1.9 s → 0.01 s). `revalidatePublicContent` also revalidates the percent-encoded form of Hebrew paths. Confirm `HIT` on the live headers after deploy.
   - **Evidence:** live response headers on `/shop/products/*`, `/blog/*`, `/bento-workshop`, `/paint-cake-workshop`, `/summer`: `Cache-Control: private, no-cache, no-store` and `X-Vercel-Cache: MISS` on every request. In contrast, `/`, `/shop`, and `/about` return `HIT`. Measured TTFB on uncached pages: 0.6–1.6 s. The build marks these routes `ƒ (Dynamic)`.
   - **Cause:** the routes export `revalidate = 3600` but have no `generateStaticParams`, so Next.js 14 renders them dynamically. Every view opens a MongoDB query.
   - **Files:** `app/shop/products/[slug]/page.jsx`, `app/blog/[slug]/page.jsx`, `app/[slug]/page.jsx`.

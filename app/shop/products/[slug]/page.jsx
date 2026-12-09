@@ -10,6 +10,7 @@ import { jsonLd, toAbsoluteSiteUrl } from '@/utils/siteUrl';
 
 // ISR: revalidated hourly + on demand when a product is edited (see API routes)
 export const revalidate = 3600;
+export { generateStaticParams } from '@/utils/onDemandIsr';
 
 // מטא-דטה דינמית לכל מוצר
 export async function generateMetadata({ params }) {

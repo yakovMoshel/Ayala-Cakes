@@ -6,7 +6,9 @@ import { buildLandingMetadata } from '@/utils/landingPageContent';
 import { encodedPathSegment, slugFromParam } from '@/utils/redirectPath';
 import { serializeData } from '@/utils/serialization';
 
+// ISR: revalidated hourly + on demand when a landing page is edited (see landingPageService)
 export const revalidate = 3600;
+export { generateStaticParams } from '@/utils/onDemandIsr';
 
 // Old capitalized URLs (e.g. /Blog, from before the folder rename) fall through to [slug] on a
 // case-sensitive host. Redirect them here: a next.config redirect may match case-insensitively and loop.
