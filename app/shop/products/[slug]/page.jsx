@@ -147,11 +147,14 @@ export default async function ProductPage({ params }) {
                             </div>
                             <div className={styles.separator}></div>
 
-                            <div className={styles.infoItem}>
-                                {glutenFreeOption === true ? 'אופציה ללא גלוטן' : ''}
-                            </div>
-
-                            <div className={styles.separator}></div>
+                            {glutenFreeOption === true && (
+                                <>
+                                    <div className={styles.infoItem}>
+                                        אופציה ללא גלוטן
+                                    </div>
+                                    <div className={styles.separator}></div>
+                                </>
+                            )}
                             <div className={styles.price}>
                                 {price} ₪
                             </div>

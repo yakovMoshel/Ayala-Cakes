@@ -775,7 +775,7 @@ export default function AddProductForm({ categories, productId }) {
 
         <div className={styles.seoGenerateSection}>
           <div className={styles.seoHeader}>
-            <h4>ג'ינרוט תוכן SEO אוטומטי</h4>
+            <h4>ג&apos;ינרוט תוכן SEO אוטומטי</h4>
             <p>צור תוכן SEO מתקדם באמצעות AI עבור המוצר שלך</p>
           </div>
           <button
@@ -787,7 +787,7 @@ export default function AddProductForm({ categories, productId }) {
             {isGeneratingSEO ? 'מייצר תוכן SEO...' : '🤖 ייצר תוכן SEO באמצעות AI'}
           </button>
           {!formData.name || !formData.description ? (
-            <p className={styles.requirement}>נדרש שם מוצר ותיאור לג'ינרוט SEO</p>
+            <p className={styles.requirement}>נדרש שם מוצר ותיאור לג&apos;ינרוט SEO</p>
           ) : null}
         </div>
 

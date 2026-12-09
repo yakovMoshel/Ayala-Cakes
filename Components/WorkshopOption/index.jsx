@@ -58,7 +58,7 @@ const WorkshopOption = ({
                             <>
                                 <div className={styles.amountWrapper}>
                                     <span className={styles.amount}>{amount}</span>
-                                    {showVat && <span className={styles.vat}>+ מע"מ</span>}
+                                    {showVat && <span className={styles.vat}>+ מע&quot;מ</span>}
                                 </div>
                                 <span className={styles.per}>{per}</span>
                             </>
@@ -68,7 +68,7 @@ const WorkshopOption = ({
                     return (
                         <div className={styles.amountWrapper}>
                             <span className={styles.amount}>{price}</span>
-                            {showVat && <span className={styles.vat}>+ מע"מ</span>}
+                            {showVat && <span className={styles.vat}>+ מע&quot;מ</span>}
                         </div>
                     );
                 })()}
