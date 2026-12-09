@@ -88,6 +88,10 @@ Ayala needs to confirm these before they are published. Each one is marked **[TB
 
 - [Design system](04-design/design-system.md) — consolidated visual specification (version 1.0). Content is unchanged; this is the design source of truth for implementation.
 
+### Site audit
+
+- [9 December 2026 · Site audit](06-audit/2026-12-09-site-audit.md) — audit report for the whole store (SEO, content accuracy, business consistency, performance, security, code quality), with a phased work plan.
+
 ### Research
 
 - [01 · Framework](05-research/01-framework.md) — the 44/100 score and the 14 weighted parameters.
