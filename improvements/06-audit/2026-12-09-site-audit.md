@@ -27,7 +27,7 @@ Findings are grouped into phases by what they need: no decision, a decision from
 
 | Phase | What | Tasks | Needs a decision? | Effort |
 | --- | --- | --- | --- | --- |
-| 0 · Security | Vulnerable and unused packages, admin login, `.gitignore`, ESLint | A5, C6, C7 | No. In progress. | Small–medium |
+| 0 · Security | Vulnerable and unused packages, admin login, `.gitignore`, ESLint | A5, C6, C7 | No. Mostly done; Next.js 16, `react-quill`, and ESLint remain. | Small–medium |
 | 1 · Quick technical wins | Caching, order-failure fallback, typos, terms wording, schema, markup, meta, alt text, bulk-edit dates | A1, A2 (fallback only), B4 (typos), B5, B6 (`sameAs`), B7, C3, C4, C5 | No | Small each |
 | 2 · Business decisions | Gluten-free, Paint & Cake testimonials, size vs price, flavors, brand name, summer page, address, order date and delivery | A2 (form fields), A3, A4, B1, B2, B3, B4 (page), B6 (address) | Yes. See [Open questions](#open-questions). | Small once decided |
 | 3 · SEO content | Product slugs and overlapping blog posts | C1, C2 | Yes. Which posts to merge or rewrite. | Medium |
@@ -76,9 +76,13 @@ Each phase ships as its own small PR.
 
 ### A5. Vulnerable dependencies
 
-- [ ] **Upgrade or remove vulnerable packages**
+- [x] **Upgrade or remove vulnerable packages** (branch `security-deps-cleanup`)
   - **Evidence:** `npm audit --omit=dev`: 40 vulnerabilities (8 critical, 20 high, 10 moderate, 2 low). Direct packages at high or critical: `next` 14.2.35, `mongoose`, `swiper`, `nodemailer`, `axios`, `cloudinary`, `next-cloudinary`, `js-cookie`, `sharp`, `bcrypt`, `next-auth`, `@next-auth/mongodb-adapter`.
-  - **Fix:** first remove unused packages (see C7), then upgrade the rest in small steps. A major Next.js upgrade needs its own spec.
+  - **Done:** removed the unused packages (C7). Applied non-breaking fixes (`axios`, `cloudinary`, `sanitize-html`, `sharp`, and transitive packages). Upgraded `mongoose` 8 → 9, `nodemailer` 6 → 10, and `swiper` 11 → 12.2 (12.1.2 fixes the advisory; swiper 14 stopped the workshop gallery autoplay). Result: 40 → 4 vulnerabilities.
+- [ ] **Upgrade Next.js (remaining: `next` critical, `postcss` high via `next`)**
+  - The only fix is Next.js 16, which also needs React 19 and async `params`. This needs its own spec.
+- [ ] **Replace `react-quill` (moderate, admin editor only)**
+  - The package is unmaintained, and `npm audit` has no fixed version. Choose a replacement editor.
 
 ## P2 · Contradictions and stale content
 
@@ -161,18 +165,19 @@ Each phase ships as its own small PR.
 
 ### C6. Admin login hardening
 
-- [ ] **Rate-limit `/api/auth` and use one generic error message**
-  - `server/functions/auth.js` returns "User not found" or "Invalid password", which reveals whether an email exists. There is no attempt limit.
-  - Validate that `email` and `password` are strings before querying.
+- [x] **Rate-limit `/api/auth` and use one generic error message** (branch `security-deps-cleanup`)
+  - `server/functions/auth.js` returned "User not found" or "Invalid password", which revealed whether an email exists. There was no attempt limit.
+  - **Done:** one generic error, string-only `email` and `password`, and 10 attempts per IP per 15 minutes. The login form shows Hebrew messages. The limiter is in memory per instance (best effort, like `send-email`).
 
 ### C7. Maintenance
 
-- [ ] **Repair `.gitignore`**
-  - It contains UTF-16 lines (`. e n v`), and `.env.local` is not ignored. Add `.env*.local`.
+- [x] **Repair `.gitignore`** (branch `security-deps-cleanup`)
+  - It contained UTF-16 lines (`. e n v`), and `.env.local` was not ignored. Rewritten as UTF-8 with `.env*.local`.
 - [ ] **Configure ESLint**
-  - `next lint` has no config and stops at the setup prompt, so there is no linting.
-- [ ] **Remove unused dependencies**
-  - Not imported anywhere: `twilio`, `multer`, `next-auth`, `@next-auth/mongodb-adapter`, `next-cloudinary`, `bcrypt` (the code uses `bcryptjs`), `sharp`, `cookie`, `cookies-next`, `js-cookie`, `dotenv`, and the placeholder package `fs`.
+  - `next lint` has no config and stops at the setup prompt, so there is no linting. Choosing Strict or Base is a tooling decision.
+- [x] **Remove unused dependencies** (branch `security-deps-cleanup`)
+  - Removed: `twilio`, `multer`, `next-auth`, `@next-auth/mongodb-adapter`, `next-cloudinary`, `bcrypt` (the code uses `bcryptjs`), `cookie`, `cookies-next`, `js-cookie`, and the placeholder package `fs`.
+  - Kept: `sharp` (used by `next/image` in production) and `dotenv` (used by `scripts/migrate-products-slug-simple.js`).
 
 ## Open questions
 
