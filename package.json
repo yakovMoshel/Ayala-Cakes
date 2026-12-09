@@ -35,5 +35,9 @@
     "sharp": "^0.35.3",
     "swiper": "^12.2.0",
     "zustand": "^4.5.4"
+  },
+  "devDependencies": {
+    "eslint": "^8.57.1",
+    "eslint-config-next": "^14.2.35"
   }
 }

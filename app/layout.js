@@ -43,6 +43,7 @@ const localBusinessSchema = {
   sameAs: [
     'https://www.instagram.com/ayala_cakes',
     'https://www.tiktok.com/@ayala_cakes1',
+    'https://www.facebook.com/Ayalacake/',
   ].filter(Boolean),
 };
 

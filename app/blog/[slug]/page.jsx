@@ -15,6 +15,7 @@ import { blogPostPath, slugFromParam } from '@/utils/redirectPath';
 
 // ISR: revalidated hourly + on demand when a post is edited (see API routes)
 export const revalidate = 3600;
+export { generateStaticParams } from '@/utils/onDemandIsr';
 
 /** Old slug of a renamed post: permanent redirect to its current address. */
 async function redirectIfRenamed(slug) {

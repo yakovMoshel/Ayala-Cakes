@@ -35,23 +35,8 @@ export async function POST(req) {
     let subject = '';
     let message = '';
 
-    if (type === 'order') {
-      subject = `הזמנה חדשה: ${esc(orderDetails.productName)}`;
-      message = `
-        <h1>הזמנה חדשה: ${esc(orderDetails.productName)}</h1>
-        <div class="order-details" dir="rtl">
-          <div><strong>מוצר:</strong> ${esc(orderDetails.productName)}</div>
-          <div><strong>גודל:</strong> ${esc(orderDetails.size)}</div>
-          <div><strong>צבע:</strong> ${esc(orderDetails.color)}</div>
-          <div><strong>טעם:</strong> ${esc(orderDetails.flavor)}</div>
-          <div><strong>מילוי:</strong> ${esc(orderDetails.filling)}</div>
-          <div><strong>ללא גלוטן:</strong> ${esc(orderDetails.glutenFree)}</div>
-          <div><strong>ללא חלב:</strong> ${esc(orderDetails.notDairy)}</div>
-          <div><strong>הערות:</strong> ${esc(orderDetails.notes) || 'אין הערות'}</div>
-          <div><strong>שם הלקוח:</strong> ${esc(orderDetails.customerName)}</div>
-          <div><strong>מספר טלפון:</strong> ${esc(orderDetails.phoneNumber)}</div>
-        </div>`;
-    } else if (type === 'contact') {
+    // Product orders go to WhatsApp from OrderPopup; only the contact form emails.
+    if (type === 'contact') {
       subject = `הודעה חדשה מ: ${esc(orderDetails.name)}`;
       message = `
         <h1>הודעה חדשה מ: ${esc(orderDetails.name)}</h1>

@@ -1,7 +1,7 @@
 'use client';
 
 // Admin editor building blocks shared by LandingPageForm and FaqEditor.
-import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, ChevronDown, Plus, Trash2 } from 'lucide-react';
 import formStyles from '@/app/admin/formShared.module.scss';
 import styles from './style.module.scss';
 
@@ -44,6 +44,30 @@ export function SelectField({ id, label, value, options, onChange }) {
                 ))}
             </select>
         </div>
+    );
+}
+
+export function Section({ id, title, summary, open, onToggle, children }) {
+    const bodyId = `landing-section-${id}`;
+    return (
+        <section className={`${styles.section} ${open ? styles.sectionOpen : ''}`}>
+            <h2 className={styles.sectionHeading}>
+                <button
+                    type="button"
+                    className={styles.sectionToggle}
+                    aria-expanded={open}
+                    aria-controls={bodyId}
+                    onClick={onToggle}
+                >
+                    <ChevronDown className={styles.chevron} size={20} aria-hidden />
+                    <span className={styles.sectionTitle}>{title}</span>
+                    {summary ? <span className={styles.sectionSummary}>{summary}</span> : null}
+                </button>
+            </h2>
+            <div id={bodyId} className={styles.sectionBody} hidden={!open}>
+                {children}
+            </div>
+        </section>
     );
 }
 

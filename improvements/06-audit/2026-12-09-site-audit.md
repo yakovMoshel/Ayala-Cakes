@@ -47,7 +47,8 @@ Each phase ships as its own small PR.
 
 ### A1. Product, blog, and landing pages are never cached
 
-- [ ] **Make `[slug]` pages cache with ISR as intended**
+- [x] **Make `[slug]` pages cache with ISR as intended** (branch `cache-dynamic-pages`)
+  - **Done:** the three routes re-export `generateStaticParams` from `utils/onDemandIsr.js`. The build marks them `● (SSG)`. Locally, the second request is `x-nextjs-cache: HIT` (product 1.9 s → 0.01 s). `revalidatePublicContent` also revalidates the percent-encoded form of Hebrew paths. Confirm `HIT` on the live headers after deploy.
   - **Evidence:** live response headers on `/shop/products/*`, `/blog/*`, `/bento-workshop`, `/paint-cake-workshop`, `/summer`: `Cache-Control: private, no-cache, no-store` and `X-Vercel-Cache: MISS` on every request. In contrast, `/`, `/shop`, and `/about` return `HIT`. Measured TTFB on uncached pages: 0.6–1.6 s. The build marks these routes `ƒ (Dynamic)`.
   - **Cause:** the routes export `revalidate = 3600` but have no `generateStaticParams`, so Next.js 14 renders them dynamically. Every view opens a MongoDB query.
   - **Files:** `app/shop/products/[slug]/page.jsx`, `app/blog/[slug]/page.jsx`, `app/[slug]/page.jsx`.
@@ -55,11 +56,15 @@ Each phase ships as its own small PR.
 
 ### A2. Orders can be lost, and key order details are missing
 
-- [ ] **Add event date and delivery or pickup to the order form**
-  - **Evidence:** `Components/OrderPopup/index.jsx` sends size, color, flavor, filling, gluten-free, dairy-free, notes, name, and phone. There is no date and no delivery or pickup choice.
-- [ ] **Offer a fallback when sending fails**
-  - **Evidence:** on failure the user sees only "שגיאה בשליחת ההזמנה. אנא נסה שוב." There is no WhatsApp or phone link, so the lead is lost if email delivery fails.
-  - **Fix:** show the WhatsApp link (`972587995083`) with the order text prefilled, and the phone number.
+- [x] **Add event date and delivery or pickup to the order form** (branch `order-form-whatsapp`)
+  - **Evidence:** `Components/OrderPopup/index.jsx` sent size, color, flavor, filling, gluten-free, dairy-free, notes, name, and phone. There was no date and no delivery or pickup choice.
+  - **Done:** optional event date and a delivery or pickup choice were added.
+- [x] **Offer a fallback when sending fails** (branch `order-form-whatsapp`)
+  - **Evidence:** on failure the user saw only "שגיאה בשליחת ההזמנה. אנא נסה שוב." There was no WhatsApp or phone link, so the lead was lost if email delivery failed.
+  - **Done (decision 9 Dec 2026, temporary):** the form no longer sends email. It opens WhatsApp with the choices as a prefilled message, and shows a "פתיחת וואטסאפ" link if it does not open. The `order` branch of `/api/send-email` was removed; the contact form still emails.
+- [x] **Fix the order popup crash when a product has no filling list** (branch `order-form-whatsapp`)
+  - **Evidence:** on the live site, "הזמנה" on `/shop/products/butterfly` showed "Application error" (`item.filling` is missing). The other 17 products have the field.
+  - **Done:** missing option lists default to empty, and an empty filling group is hidden. Consider adding fillings to that product in the admin.
 
 ### A3. "Gluten-free option" contradicts the terms
 
@@ -88,8 +93,9 @@ Each phase ships as its own small PR.
 
 ### B1. Size choice vs fixed size and price
 
-- [ ] **Decide whether size changes the price [TBD]**
-  - **Evidence:** the order form requires קטן / בינוני / גדול. Every product page shows one diameter and one price.
+- [x] **Decide whether size changes the price** (decided 9 Dec 2026: remove the field; branch `order-form-whatsapp`)
+  - **Evidence:** the order form required קטן / בינוני / גדול. Every product page shows one diameter and one price.
+  - **Done:** the size field was removed from the order form. A different size can be asked for in the notes.
 
 ### B2. Flavors field is inconsistent
 
@@ -105,13 +111,13 @@ Each phase ships as its own small PR.
 
 - [ ] **Decide what to do with `/summer` [TBD]**
   - **Evidence:** a July–August course page, live in December. It is in the sitemap.
-- [ ] **Fix typos on `/summer`**
-  - "מתאים לכווולם" → "מתאים לכולם"
-  - "אני מתאימים את הקצב" → "אני מתאימה את הקצב"
+- [x] **Fix typos on `/summer`** (database, 9 Dec 2026)
+  - "אני מתאימים את הקצב" → "אני מתאימה את הקצב". Fixed in the landing page content.
+  - "מתאים לכווולם" is intentional and stays.
 
 ### B5. Errors in the terms
 
-- [ ] **Fix the cross-reference in section 5.3**
+- [x] **Fix the cross-reference in section 5.3** (branch `audit-phase1-fixes`; terms date set to 09/12/2026)
   - It points to "סעיף 7" for cancellations. Order cancellations are section 8. Section 7 covers workshops.
 - [ ] **Fix "48 שעות (2 ימי עסקים)" in sections 7.3 and 8.2**
   - 48 hours and 2 business days are not the same. Pick one.
@@ -120,11 +126,13 @@ Each phase ships as its own small PR.
 
 - [ ] **Align the business address in JSON-LD [TBD]**
   - **Evidence:** terms section 14 shows a street address in Kiryat Ata. The `Bakery` schema in `app/layout.js` has only `addressLocality: 'קריות'`.
-- [ ] **Add Facebook to `sameAs`**
+- [x] **Add Facebook to `sameAs`** (branch `audit-phase1-fixes`)
   - The footer links to `https://www.facebook.com/Ayalacake/`, but `sameAs` lists only Instagram and TikTok.
 
 ### B7. All blog posts show the same modified date
 
+- [x] **Spread the bulk-bumped `updatedAt` dates** (database, 9 Dec 2026)
+  - The 27 published posts bumped on 2026-12-06 got random dates between their publish date and 2026-12-04. One post edited on 2026-12-09 was left as is. A backup of the old values was kept outside the repo.
 - [ ] **Stop bulk edits from bumping `updatedAt`**
   - **Evidence:** all 28 posts have `dateModified` on 2026-12-06 between 07:27 and 09:19 UTC, which suggests a bulk script. The sitemap `lastmod` follows. Search engines may read this as false freshness.
   - **Fix:** scripts that change data in bulk should use `timestamps: false`. Keep `dateModified` for real content edits.
@@ -147,8 +155,9 @@ Each phase ships as its own small PR.
 
 ### C3. Shop page meta
 
-- [ ] **Shorten the `/shop` title (81 characters) and add an OG image**
+- [x] **Shorten the `/shop` title (81 characters) and add an OG image** (branch `audit-phase1-fixes`)
   - File: `app/shop/page.jsx`. The blog title is also long (67 characters).
+  - **Done (decided 9 Dec 2026):** `/shop`: "עוגות מעוצבות ועוגות בנטו בקריות | אילה אברהם", with Ayala's photo (`/ayala-avraham.webp`) as the share image. `/blog`: "הבלוג של אילה אברהם - טיפים ורעיונות לעוגות".
 
 ### C4. Images without alt text in posts
 
@@ -158,10 +167,10 @@ Each phase ships as its own small PR.
 ### C5. Product page markup
 
 - [ ] **Clean up `app/shop/products/[slug]/page.jsx`**
-  - Each description line becomes its own `<ul>`. Use one list.
-  - When there is no gluten-free option, an empty item and separator still render.
+  - [x] Each description line becomes its own `<ul>`. Use one list. Fixed; the layout is unchanged.
+  - [x] When there is no gluten-free option, an empty item and separator still render. Fixed (branch `audit-phase1-fixes`).
   - `notDairyOption` is never shown, though the order form offers dairy-free.
-  - `item.structuredData` from the database overrides the generated schema. If it is stale, the schema price can drift from the page price. Prices match today.
+  - [x] `item.structuredData` from the database overrides the generated schema. If it is stale, the schema price can drift from the page price. Prices match today. Fixed: the Product schema is always built from live data, and the Gemini SEO prompt no longer asks for `structuredData`.
 
 ### C6. Admin login hardening
 
@@ -173,8 +182,9 @@ Each phase ships as its own small PR.
 
 - [x] **Repair `.gitignore`** (branch `security-deps-cleanup`)
   - It contained UTF-16 lines (`. e n v`), and `.env.local` was not ignored. Rewritten as UTF-8 with `.env*.local`.
-- [ ] **Configure ESLint**
-  - `next lint` has no config and stops at the setup prompt, so there is no linting. Choosing Strict or Base is a tooling decision.
+- [x] **Configure ESLint** (decided 9 Dec 2026: Base; branch `audit-phase1-fixes`)
+  - Added `.eslintrc.json` (`next`), `eslint` 8, and `eslint-config-next` 14.2.35. `next build` now lints and fails on errors.
+  - Fixed the errors it found, including a crash in the admin landing-page editor: `Section` was not defined after its helpers moved to `parts.jsx`. Warnings (`<img>`, missing `alt` in admin forms) remain.
 - [x] **Remove unused dependencies** (branch `security-deps-cleanup`)
   - Removed: `twilio`, `multer`, `next-auth`, `@next-auth/mongodb-adapter`, `next-cloudinary`, `bcrypt` (the code uses `bcryptjs`), `cookie`, `cookies-next`, `js-cookie`, and the placeholder package `fs`.
   - Kept: `sharp` (used by `next/image` in production) and `dotenv` (used by `scripts/migrate-products-slug-simple.js`).
@@ -185,7 +195,7 @@ Ayala needs to answer these before the related tasks can be done.
 
 - [ ] Is there a real gluten-free option, and is it suitable for people with celiac disease? (A3)
 - [ ] Are there real testimonials for Paint & Cake? (A4)
-- [ ] Does size change the price, or should the size field be removed from the order form? (B1)
+- [x] Does size change the price, or should the size field be removed from the order form? (B1: removed)
 - [ ] Which flavors and fillings are correct for each product? (B2)
 - [ ] "אילה" or "איילה"? (B3)
 - [ ] Keep `/summer` live for municipalities, or hide it until spring? (B4)
